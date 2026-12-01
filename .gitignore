@@ -6,3 +6,5 @@ data/
 .DS_Store
 kaggle.json
 outputs.zip
+offline_pkgs/
+kaggle_upload/

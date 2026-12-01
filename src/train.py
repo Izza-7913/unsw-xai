@@ -3,6 +3,7 @@ import argparse
 import json
 import platform
 import time
+import warnings
 from importlib.metadata import version
 
 import joblib
@@ -25,6 +26,8 @@ from src.config import (ARTIFACTS, ATTACK_COL, BINARY_CLASSES, EXPERIMENTS, SEED
                         feature_lists)
 from src.data import load_split
 from src.features import make_linear_preprocessor, make_tree_preprocessor
+
+warnings.filterwarnings("ignore", message="X does not have valid feature names")
 
 BLACK_BOX = ["random_forest", "xgboost", "lightgbm"]
 SCORING = {

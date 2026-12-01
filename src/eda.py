@@ -46,12 +46,12 @@ def main():
 
     fig, ax = plt.subplots(figsize=(5, 3))
     train[TARGET].map({0: "Normal", 1: "Attack"}).value_counts().plot.bar(ax=ax)
-    ax.set_title("Class balance (train, after cleaning)")
+    ax.set_title("Class balance (training set)")
     fig.tight_layout(); fig.savefig(fig_dir / "class_balance.png", dpi=150); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(7, 4))
     train[ATTACK_COL].value_counts().plot.barh(ax=ax)
-    ax.set_title("Categories (train, after cleaning)")
+    ax.set_title("Categories (training set)")
     fig.tight_layout(); fig.savefig(fig_dir / "attack_categories.png", dpi=150); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(12, 10))

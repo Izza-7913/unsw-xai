@@ -334,7 +334,7 @@ All members reviewed the full implementation and results.
 
 ## AI tool declaration
 
-<Describe honestly, e.g.: "Claude (Anthropic) was used to help brainstorm the project idea, design the pipeline and draft code and documentation. All code was reviewed, run and tested by the team, and every member can explain the implementation, results and explanations.">
+<Claude (Anthropic) was used to help draft code and documentation. All code was reviewed, run and tested by the team, and every member can explain the implementation, results and explanations.>
 
 ---
 

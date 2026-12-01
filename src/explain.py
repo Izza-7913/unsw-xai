@@ -17,8 +17,10 @@ SCALE_TEXT = {
             "likely. This scale is used because exact SHAP values for a multiclass boosted model are "
             "additive only on the raw scale."),
 }
+NEGLIGIBLE_SHARE = 0.01   # below 1% of a method's total attribution = not meaningful
 
 
+# ---------------- helpers ----------------
 def _first(obj, key=1):
     if isinstance(obj, dict):
         return obj[key] if key in obj else next(iter(obj.values()))
@@ -48,6 +50,52 @@ def output_label(r):
     return f"raw score for '{cls}'"
 
 
+# ---------------- consensus (middle ground) ----------------
+def build_consensus(features, shap_vals, lime_weights, lime_weight=0.5):
+    s = np.asarray(shap_vals, dtype=float)
+    l = np.asarray(lime_weights, dtype=float)
+    s_share = s / max(np.abs(s).sum(), 1e-12)
+    l_share = l / max(np.abs(l).sum(), 1e-12)
+    alpha = float(np.clip(lime_weight, 0.0, 1.0))
+    # importance uses absolute shares, so opposite directions cannot cancel each other out
+    importance = (1 - alpha) * np.abs(s_share) + alpha * np.abs(l_share)
+    status, direction = [], []
+    for a, b in zip(s_share, l_share):
+        big_a, big_b = abs(a) >= NEGLIGIBLE_SHARE, abs(b) >= NEGLIGIBLE_SHARE
+        if big_a and big_b:
+            if np.sign(a) == np.sign(b):
+                status.append("Agree"); direction.append(int(np.sign(a)))
+            else:
+                status.append("Conflict"); direction.append(0)
+        elif big_a:
+            status.append("SHAP only"); direction.append(int(np.sign(a)))
+        elif big_b:
+            status.append("LIME only"); direction.append(int(np.sign(b)))
+        else:
+            status.append("Negligible"); direction.append(int(np.sign(a + b)))
+    top = top_k(importance, 3)
+    return {"importance": importance, "direction": np.array(direction),
+            "shap_share": s_share, "lime_share": l_share, "status": status,
+            "lime_weight": alpha, "top3": [features[i] for i in top],
+            "conflicts_in_top3": int(sum(status[i] == "Conflict" for i in top))}
+
+
+def consensus_reliability(top3_agreement, lime_r2, conflicts_in_top3):
+    if conflicts_in_top3 == 0 and top3_agreement >= 2 / 3 and lime_r2 >= 0.5:
+        return "High"
+    if conflicts_in_top3 == 0 and (top3_agreement >= 1 / 3 or lime_r2 >= 0.5):
+        return "Medium"
+    return "Low"
+
+
+def consensus_for(r, lime_weight=0.5):
+    c = build_consensus(r["features"], r["shap"]["values"], r["lime"]["weights"], lime_weight)
+    c["reliability"] = consensus_reliability(r["agreement"]["top3_agreement"], r["lime"]["r2"],
+                                             c["conflicts_in_top3"])
+    return c
+
+
+# ---------------- one stage ----------------
 class StageBundle:
     """One stage's saved model + explainer artifacts. Never retrains."""
 
@@ -150,7 +198,7 @@ class StageBundle:
                    "same_direction": bool(np.sign(li["weights"][i]) == np.sign(sv[i]))} for i in shared]
         pred_index = int(probs[1] >= self.threshold) if self.stage == "binary" else int(np.argmax(probs))
         row = raw_df.iloc[0]
-        return {
+        result = {
             "stage": self.stage, "features": self.features, "class_names": self.class_names,
             "probs": [float(p) for p in probs], "pred_index": pred_index,
             "pred_label": self.class_names[pred_index], "target_index": k,
@@ -167,8 +215,11 @@ class StageBundle:
                 "direction_agreement": float(np.mean([d["same_direction"] for d in detail])) if detail else float("nan"),
                 "detail": detail},
         }
+        result["consensus"] = consensus_for(result)
+        return result
 
 
+# ---------------- two stages ----------------
 class TwoStageExplainer:
     def __init__(self, art_root=ARTIFACTS):
         self.s1 = StageBundle("binary", art_root)
@@ -195,6 +246,7 @@ class TwoStageExplainer:
                 "combined": combined, "final_label": final}
 
 
+# ---------------- plots ----------------
 def plot_contributions(values, labels, title, xlabel, k=10):
     values = np.asarray(values)
     idx = top_k(values, k)[::-1]
@@ -208,23 +260,50 @@ def plot_contributions(values, labels, title, xlabel, k=10):
     return fig
 
 
+def plot_consensus(cons, labels, title, k=10):
+    imp = np.asarray(cons["importance"])
+    idx = top_k(imp, k)[::-1]
+    fig, ax = plt.subplots(figsize=(8, 0.42 * len(idx) + 1.2))
+    bars = ax.barh([labels[i] for i in idx], imp[idx])
+    for bar, i in zip(bars, idx):
+        d = cons["direction"][i]
+        if cons["status"][i] == "Conflict":
+            bar.set_color("#9e9e9e"); bar.set_hatch("//"); bar.set_edgecolor("#555555")
+        elif d > 0:
+            bar.set_color("#c0392b")
+        elif d < 0:
+            bar.set_color("#2471a3")
+        else:
+            bar.set_color("#9e9e9e")
+    ax.set_title(title)
+    ax.set_xlabel("Combined importance (share of total attribution)")
+    ax.tick_params(axis="y", labelsize=8)
+    fig.tight_layout()
+    return fig
+
+
+# ---------------- plain language ----------------
 def _drivers(r, desc, up, down, k=3):
-    sv = r["shap"]["values"]
+    c = r["consensus"]
     lines = []
-    for i in top_k(sv, k):
+    for i in top_k(c["importance"], k):
         f = r["features"][i]
-        lines.append(f"- {desc.get(f, f)} (`{f}` = {format_value(r['raw_values'][f])}) "
-                     f"{up if sv[i] > 0 else down}.")
+        base = f"- {desc.get(f, f)} (`{f}` = {format_value(r['raw_values'][f])})"
+        st_ = c["status"][i]
+        if st_ == "Conflict":
+            lines.append(f"{base} is important to both methods, but they **disagree** on which way it pushed.")
+        else:
+            note = "" if st_ == "Agree" else f" (mainly according to {st_.split()[0]})"
+            lines.append(f"{base} {up if c['direction'][i] > 0 else down}{note}.")
     return lines
 
 
 def _reliability(r):
-    out = ["A second method (LIME) points to largely the same details, which makes this explanation more trustworthy."
-           if r["agreement"]["top3_agreement"] >= 2 / 3 else
-           "A second method (LIME) highlights different details, so treat this explanation with caution."]
-    if r["lime"]["r2"] < 0.5:
-        out.append("LIME's simple approximation fits poorly here, so its view is less reliable.")
-    return out
+    c = r["consensus"]
+    msg = {"High": "Both explanation methods largely agree and LIME fits well here, so this explanation is fairly trustworthy.",
+           "Medium": "The two explanation methods partly agree, so treat this as a reasonable guide rather than a certainty.",
+           "Low": "The two explanation methods disagree or LIME fits poorly here, so treat this explanation with caution."}
+    return [f"Explanation reliability: **{c['reliability']}**. {msg[c['reliability']]}"]
 
 
 def plain_language(res, desc, attack_desc):
@@ -236,7 +315,7 @@ def plain_language(res, desc, attack_desc):
     out = ["**Step 1: Is it an attack?**",
            f"The model classifies this connection as {verdict}, with an estimated attack probability of "
            f"**{p:.1%}**. It is {certainty} about this.", "",
-           "The details that influenced this decision most (according to SHAP):"]
+           "The details that influenced this decision most (combining SHAP and LIME):"]
     out += _drivers(r1, desc, "pushed towards **attack**", "pushed towards **normal**")
     out += [""] + _reliability(r1)
     if r2:
@@ -249,7 +328,7 @@ def plain_language(res, desc, attack_desc):
         tgt = r2["target_label"]
         if tgt != top_name:
             out.append(f"(You chose to explain **{tgt}** rather than the predicted type.)")
-        out += ["", f"The details that influenced the score for **{tgt}** most (according to SHAP):"]
+        out += ["", f"The details that influenced the score for **{tgt}** most (combining SHAP and LIME):"]
         out += _drivers(r2, desc, f"made **{tgt}** more likely", f"made **{tgt}** less likely")
         out += [""] + _reliability(r2)
     return "\n".join(out)

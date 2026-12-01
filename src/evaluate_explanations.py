@@ -89,12 +89,20 @@ def main():
             "top3_lime": ", ".join(r["agreement"]["top3_lime"]),
             "top3_shap": ", ".join(r["agreement"]["top3_shap"]),
             "top3_agreement": r["agreement"]["top3_agreement"],
-            "direction_agreement": r["agreement"]["direction_agreement"]})
+            "direction_agreement": r["agreement"]["direction_agreement"],
+            "consensus_top3": ", ".join(r["consensus"]["top3"]),
+            "consensus_lime_weight": r["consensus"]["lime_weight"],
+            "consensus_conflicts_top3": r["consensus"]["conflicts_in_top3"],
+            "consensus_reliability": r["consensus"]["reliability"]})
         print(f"[{args.stage} {k + 1}/{len(sample)}] {output_label(r)}={r['shap']['model_output']:.3f} "
-              f"R2={r['lime']['r2']:.3f} agree={r['agreement']['top3_agreement']:.2f}", flush=True)
+              f"R2={r['lime']['r2']:.3f} agree={r['agreement']['top3_agreement']:.2f} "
+              f"reliability={r['consensus']['reliability']}", flush=True)
 
     df = pd.DataFrame(recs)
     df.to_csv(out / "eval_results.csv", index=False)
+    rel = df["consensus_reliability"].value_counts().to_dict()
+    (out / "consensus_reliability_counts.json").write_text(json.dumps(rel, indent=2))
+    print("Consensus reliability counts:", rel)
     s_all, s_30 = summarize(df), summarize(df[df.order < 30])
     s_all.to_csv(out / f"summary_first{len(df)}.csv"); s_30.to_csv(out / "summary_first30.csv")
     print(f"\n=== {args.stage}: summary (n={len(df)}) ===\n{s_all.round(4)}"
@@ -111,7 +119,9 @@ def main():
                            "top_feature_values": {f: r["raw_values"][f] for f in set(
                                r["agreement"]["top3_lime"] + r["agreement"]["top3_shap"])},
                            "lime_rules_top3": [r["lime"]["rules"][b.features.index(f)]
-                                               for f in r["agreement"]["top3_lime"]]}
+                                               for f in r["agreement"]["top3_lime"]],
+                           "consensus_status_top3": {f: r["consensus"]["status"][b.features.index(f)]
+                                                     for f in r["consensus"]["top3"]}}
     (out / "cases.json").write_text(json.dumps(case_info, indent=2, default=str))
     print("\n=== Representative cases ===\n" + json.dumps(case_info, indent=2, default=str))
 

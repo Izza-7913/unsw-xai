@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# On Kaggle: UNSW_RAW_DIR=/kaggle/input. Locally the default data/raw is used.
+# On Kaggle the notebook sets UNSW_RAW_DIR; locally the default data/raw is used.
 DATA_RAW = Path(os.environ.get("UNSW_RAW_DIR", ROOT / "data" / "raw"))
 DATA_PROCESSED = ROOT / "data" / "processed"
 ARTIFACTS = ROOT / "artifacts"
@@ -18,7 +18,6 @@ DROP_COLS = ["id", "stcpb", "dtcpb"]  # row ID + random TCP base sequence number
 CAT_COLS = ["proto", "service", "state"]
 BINARY_CLASSES = ["Normal", "Attack"]
 STAGES = ["binary", "attack_type"]
-TEST_SIZE = 0.2
 
 
 def feature_lists(df, exclude=()):
