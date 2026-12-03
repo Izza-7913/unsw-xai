@@ -1,0 +1,16 @@
+{
+  "lime": {
+    "mode": "regression on the explained model output",
+    "num_samples": 5000,
+    "training_sample_size": 5000,
+    "discretize_continuous": true,
+    "discretizer": "quartile",
+    "kernel_width": "LIME default (0.75 * sqrt(n_features))"
+  },
+  "shap": {
+    "explainer": "TreeExplainer",
+    "feature_perturbation": "interventional",
+    "background_size": 100,
+    "output_scale": "probability"
+  }
+}

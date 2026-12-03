@@ -1,0 +1,25 @@
+{
+  "test_index": 20537,
+  "explained_class": "Attack",
+  "num_samples": 5000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "top3_frequency_across_seeds": {
+    "sttl": 5,
+    "ct_state_ttl": 5,
+    "is_sm_ips_ports": 4,
+    "is_ftp_login": 1
+  },
+  "mean_pairwise_jaccard_top3": 0.8,
+  "identical_top3_in_all_seeds": false,
+  "shap_top3_reference": [
+    "sttl",
+    "service",
+    "ct_state_ttl"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "stage": "binary",
+  "tag": "main",
+  "args": {
+    "stage": "binary",
+    "n_iter": 20,
+    "cv": 5,
+    "tune_sample": 60000,
+    "exclude": [],
+    "models": [
+      "logreg",
+      "random_forest",
+      "xgboost",
+      "lightgbm"
+    ],
+    "no_balance": false,
+    "tag": "main",
+    "final": null
+  },
+  "class_names": [
+    "Normal",
+    "Attack"
+  ],
+  "features": {
+    "categorical": [
+      "proto",
+      "service",
+      "state"
+    ],
+    "numeric": [
+      "dur",
+      "spkts",
+      "dpkts",
+      "sbytes",
+      "dbytes",
+      "rate",
+      "sttl",
+      "dttl",
+      "sload",
+      "dload",
+      "sloss",
+      "dloss",
+      "sinpkt",
+      "dinpkt",
+      "sjit",
+      "djit",
+      "swin",
+      "dwin",
+      "tcprtt",
+      "synack",
+      "ackdat",
+      "smean",
+      "dmean",
+      "trans_depth",
+      "response_body_len",
+      "ct_srv_src",
+      "ct_state_ttl",
+      "ct_dst_ltm",
+      "ct_src_dport_ltm",
+      "ct_dst_sport_ltm",
+      "ct_dst_src_ltm",
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      "ct_flw_http_mthd",
+      "ct_src_ltm",
+      "ct_srv_dst",
+      "is_sm_ips_ports"
+    ]
+  },
+  "selection_rule": "highest mean CV pr_auc among black-box models (test set NOT used)",
+  "balanced_sample_weights": false,
+  "final_model": "xgboost",
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.6.0",
+    "shap": "0.54.1",
+    "lime": "0.2.0.1",
+    "streamlit": "not installed"
+  },
+  "tradeoff_final_minus_logreg": {
+    "cv_pr_auc_mean": 0.023379899501983048,
+    "cv_f1_mean": 0.03351676945270521,
+    "test_pr_auc": 0.007317832434183713,
+    "test_f1": 0.022359912846152907,
+    "test_recall": -0.0055186291847063584,
+    "test_precision": 0.04941616067140331
+  }
+}

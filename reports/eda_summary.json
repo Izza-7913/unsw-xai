@@ -1,0 +1,150 @@
+{
+  "raw_shape": [
+    257673,
+    45
+  ],
+  "missing_values": {},
+  "exact_duplicate_rows_excluding_id": 94928,
+  "label_counts_raw": {
+    "1": 164673,
+    "0": 93000
+  },
+  "attack_cat_counts_raw": {
+    "Normal": 93000,
+    "Generic": 58871,
+    "Exploits": 44525,
+    "Fuzzers": 24246,
+    "DoS": 16353,
+    "Reconnaissance": 13987,
+    "Analysis": 2677,
+    "Backdoor": 2329,
+    "Shellcode": 1511,
+    "Worms": 174
+  },
+  "categorical_cardinality": {
+    "proto": 133,
+    "service": 13,
+    "state": 11
+  },
+  "categorical_top10": {
+    "proto": {
+      "tcp": 123041,
+      "udp": 92701,
+      "unas": 15599,
+      "arp": 3846,
+      "ospf": 3271,
+      "sctp": 1474,
+      "any": 396,
+      "gre": 313,
+      "rsvp": 264,
+      "ipv6": 262
+    },
+    "service": {
+      "-": 141321,
+      "dns": 68661,
+      "http": 27011,
+      "smtp": 6909,
+      "ftp-data": 5391,
+      "ftp": 4980,
+      "pop3": 1528,
+      "ssh": 1506,
+      "dhcp": 120,
+      "snmp": 109
+    },
+    "state": {
+      "FIN": 117164,
+      "INT": 116438,
+      "CON": 20134,
+      "REQ": 3833,
+      "RST": 84,
+      "ECO": 12,
+      "ACC": 4,
+      "PAR": 1,
+      "URN": 1,
+      "no": 1
+    }
+  },
+  "highly_correlated_pairs_spearman_gt_0.9": [
+    [
+      "spkts",
+      "dpkts",
+      0.922
+    ],
+    [
+      "spkts",
+      "sloss",
+      0.943
+    ],
+    [
+      "dpkts",
+      "dbytes",
+      0.97
+    ],
+    [
+      "dpkts",
+      "dloss",
+      0.96
+    ],
+    [
+      "dbytes",
+      "dloss",
+      0.945
+    ],
+    [
+      "rate",
+      "sload",
+      0.941
+    ],
+    [
+      "rate",
+      "sinpkt",
+      -0.961
+    ],
+    [
+      "rate",
+      "sjit",
+      -0.902
+    ],
+    [
+      "sload",
+      "sinpkt",
+      -0.92
+    ],
+    [
+      "sinpkt",
+      "sjit",
+      0.939
+    ],
+    [
+      "swin",
+      "dwin",
+      0.975
+    ],
+    [
+      "tcprtt",
+      "synack",
+      0.989
+    ],
+    [
+      "tcprtt",
+      "ackdat",
+      0.979
+    ],
+    [
+      "synack",
+      "ackdat",
+      0.947
+    ],
+    [
+      "trans_depth",
+      "ct_flw_http_mthd",
+      0.999
+    ],
+    [
+      "is_ftp_login",
+      "ct_ftp_cmd",
+      1.0
+    ]
+  ],
+  "constant_features": []
+}

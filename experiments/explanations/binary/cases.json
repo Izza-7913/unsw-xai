@@ -1,0 +1,137 @@
+{
+  "1_high_fidelity_strong_agreement": {
+    "order": 1,
+    "test_index": 7481,
+    "true_attack_cat": "Normal",
+    "predicted": "Normal",
+    "correct": true,
+    "explained_output": "P(Attack)",
+    "scale": "probability",
+    "lime_r2": 0.923079074963459,
+    "lime_model_pred": 2.3009975848253816e-05,
+    "lime_surrogate_pred": 0.0017482260925637538,
+    "lime_abs_gap": 0.0017252161167155,
+    "shap_base": 0.5060239663549839,
+    "shap_recon": 2.3007797792740092e-05,
+    "model_output": 2.3009975848253816e-05,
+    "shap_abs_error": 2.1780555137240754e-09,
+    "top3_lime": "sttl, ct_state_ttl, ct_dst_src_ltm",
+    "top3_shap": "sttl, ct_state_ttl, ct_dst_src_ltm",
+    "top3_agreement": 1.0,
+    "direction_agreement": 1.0,
+    "consensus_top3": "sttl, ct_state_ttl, ct_dst_src_ltm",
+    "consensus_lime_weight": 0.5,
+    "consensus_conflicts_top3": 0,
+    "consensus_reliability": "High",
+    "class_probabilities": {
+      "Normal": 0.9999769926071167,
+      "Attack": 2.3009975848253816e-05
+    },
+    "top_feature_values": {
+      "ct_dst_src_ltm": 1,
+      "sttl": 31,
+      "ct_state_ttl": 0
+    },
+    "lime_rules_top3": [
+      "sttl <= 31.00",
+      "ct_state_ttl <= 0.00",
+      "ct_dst_src_ltm <= 1.00"
+    ],
+    "consensus_status_top3": {
+      "sttl": "Agree",
+      "ct_state_ttl": "Agree",
+      "ct_dst_src_ltm": "Agree"
+    }
+  },
+  "2_low_fidelity": {
+    "order": 17,
+    "test_index": 37281,
+    "true_attack_cat": "DoS",
+    "predicted": "Attack",
+    "correct": true,
+    "explained_output": "P(Attack)",
+    "scale": "probability",
+    "lime_r2": 0.11594334078608537,
+    "lime_model_pred": 0.9990140199661255,
+    "lime_surrogate_pred": 1.1023067908794295,
+    "lime_abs_gap": 0.10329277091330402,
+    "shap_base": 0.5060239663549839,
+    "shap_recon": 0.9990140213724183,
+    "model_output": 0.9990140199661255,
+    "shap_abs_error": 1.4062928599400948e-09,
+    "top3_lime": "sttl, ct_state_ttl, is_sm_ips_ports",
+    "top3_shap": "sttl, ct_state_ttl, ct_dst_src_ltm",
+    "top3_agreement": 0.6666666666666666,
+    "direction_agreement": 1.0,
+    "consensus_top3": "sttl, ct_state_ttl, ct_dst_src_ltm",
+    "consensus_lime_weight": 0.5,
+    "consensus_conflicts_top3": 0,
+    "consensus_reliability": "Medium",
+    "class_probabilities": {
+      "Normal": 0.0009859800338745117,
+      "Attack": 0.9990140199661255
+    },
+    "top_feature_values": {
+      "is_sm_ips_ports": 0,
+      "ct_dst_src_ltm": 1,
+      "sttl": 62,
+      "ct_state_ttl": 1
+    },
+    "lime_rules_top3": [
+      "31.00 < sttl <= 62.00",
+      "0.00 < ct_state_ttl <= 1.00",
+      "is_sm_ips_ports <= 0.00"
+    ],
+    "consensus_status_top3": {
+      "sttl": "Agree",
+      "ct_state_ttl": "Agree",
+      "ct_dst_src_ltm": "Agree"
+    }
+  },
+  "3_disagreement": {
+    "order": 41,
+    "test_index": 51206,
+    "true_attack_cat": "Normal",
+    "predicted": "Normal",
+    "correct": true,
+    "explained_output": "P(Attack)",
+    "scale": "probability",
+    "lime_r2": 0.5005034521217004,
+    "lime_model_pred": 0.0015809549950063229,
+    "lime_surrogate_pred": 0.8149746532630552,
+    "lime_abs_gap": 0.8133936982680489,
+    "shap_base": 0.5060239663549839,
+    "shap_recon": 0.0015809446091120671,
+    "model_output": 0.0015809549950063229,
+    "shap_abs_error": 1.0385894255726669e-08,
+    "top3_lime": "sttl, is_sm_ips_ports, ct_state_ttl",
+    "top3_shap": "ct_state_ttl, smean, state",
+    "top3_agreement": 0.3333333333333333,
+    "direction_agreement": 0.0,
+    "consensus_top3": "sttl, ct_state_ttl, state",
+    "consensus_lime_weight": 0.5,
+    "consensus_conflicts_top3": 2,
+    "consensus_reliability": "Low",
+    "class_probabilities": {
+      "Normal": 0.9984190464019775,
+      "Attack": 0.0015809549950063229
+    },
+    "top_feature_values": {
+      "state": "req",
+      "ct_state_ttl": 6,
+      "smean": 45,
+      "sttl": 254,
+      "is_sm_ips_ports": 0
+    },
+    "lime_rules_top3": [
+      "62.00 < sttl <= 254.00",
+      "is_sm_ips_ports <= 0.00",
+      "ct_state_ttl > 1.00"
+    ],
+    "consensus_status_top3": {
+      "sttl": "LIME only",
+      "ct_state_ttl": "Conflict",
+      "state": "Conflict"
+    }
+  }
+}

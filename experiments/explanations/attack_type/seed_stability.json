@@ -1,0 +1,24 @@
+{
+  "test_index": 22639,
+  "explained_class": "Backdoor",
+  "num_samples": 5000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "top3_frequency_across_seeds": {
+    "service": 5,
+    "sload": 5,
+    "proto": 5
+  },
+  "mean_pairwise_jaccard_top3": 1.0,
+  "identical_top3_in_all_seeds": true,
+  "shap_top3_reference": [
+    "dmean",
+    "smean",
+    "service"
+  ]
+}

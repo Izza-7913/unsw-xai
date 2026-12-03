@@ -1,0 +1,160 @@
+{
+  "1_high_fidelity_strong_agreement": {
+    "order": 26,
+    "test_index": 14356,
+    "true_attack_cat": "Fuzzers",
+    "predicted": "Analysis",
+    "correct": false,
+    "explained_output": "raw score for 'Analysis'",
+    "scale": "raw",
+    "lime_r2": 0.4792165871760836,
+    "lime_model_pred": -0.8997420254286347,
+    "lime_surrogate_pred": -3.38205859851272,
+    "lime_abs_gap": 2.4823165730840855,
+    "shap_base": -6.064249342676491,
+    "shap_recon": -0.8997420542129877,
+    "model_output": -0.8997420254286347,
+    "shap_abs_error": 2.8784353012234476e-08,
+    "top3_lime": "proto, dload, smean",
+    "top3_shap": "dload, proto, smean",
+    "top3_agreement": 1.0,
+    "direction_agreement": 1.0,
+    "consensus_top3": "dload, proto, smean",
+    "consensus_lime_weight": 0.5,
+    "consensus_conflicts_top3": 0,
+    "consensus_reliability": "Medium",
+    "class_probabilities": {
+      "Analysis": 0.3669791744239411,
+      "Backdoor": 0.3515293758152884,
+      "DoS": 0.1367462563788825,
+      "Exploits": 0.02803317649210789,
+      "Fuzzers": 0.03662420736003289,
+      "Generic": 0.003684675642019528,
+      "Reconnaissance": 0.07501969595200624,
+      "Shellcode": 0.0006908544718054174,
+      "Worms": 0.000692583463915948
+    },
+    "top_feature_values": {
+      "smean": 100,
+      "dload": 0.0,
+      "proto": "ipv6-route"
+    },
+    "lime_rules_top3": [
+      "proto=other",
+      "dload <= 0.00",
+      "84.00 < smean <= 119.00"
+    ],
+    "consensus_status_top3": {
+      "dload": "Agree",
+      "proto": "Agree",
+      "smean": "Agree"
+    }
+  },
+  "2_low_fidelity": {
+    "order": 10,
+    "test_index": 25409,
+    "true_attack_cat": "Reconnaissance",
+    "predicted": "Reconnaissance",
+    "correct": true,
+    "explained_output": "raw score for 'Reconnaissance'",
+    "scale": "raw",
+    "lime_r2": 0.14621188110311545,
+    "lime_model_pred": 3.4315036594762645,
+    "lime_surrogate_pred": -3.1054907764195545,
+    "lime_abs_gap": 6.536994435895819,
+    "shap_base": -3.936706994026256,
+    "shap_recon": 3.431503727297157,
+    "model_output": 3.4315036594762645,
+    "shap_abs_error": 6.782089245760403e-08,
+    "top3_lime": "sttl, dbytes, sjit",
+    "top3_shap": "sjit, sbytes, smean",
+    "top3_agreement": 0.3333333333333333,
+    "direction_agreement": 1.0,
+    "consensus_top3": "sjit, sbytes, dbytes",
+    "consensus_lime_weight": 0.5,
+    "consensus_conflicts_top3": 0,
+    "consensus_reliability": "Medium",
+    "class_probabilities": {
+      "Analysis": 2.779448248053918e-05,
+      "Backdoor": 8.063624887867134e-05,
+      "DoS": 0.000805808244812191,
+      "Exploits": 0.0003474454001442066,
+      "Fuzzers": 0.00021312388761488552,
+      "Generic": 0.00017386459453295306,
+      "Reconnaissance": 0.9981291931676509,
+      "Shellcode": 0.000197114776468751,
+      "Worms": 2.501919741708917e-05
+    },
+    "top_feature_values": {
+      "sbytes": 564,
+      "sjit": 5427.526569,
+      "smean": 56,
+      "sttl": 254,
+      "dbytes": 354
+    },
+    "lime_rules_top3": [
+      "62.00 < sttl <= 254.00",
+      "0.00 < dbytes <= 354.00",
+      "sjit > 5169.47"
+    ],
+    "consensus_status_top3": {
+      "sjit": "Agree",
+      "sbytes": "Agree",
+      "dbytes": "Agree"
+    }
+  },
+  "3_disagreement": {
+    "order": 3,
+    "test_index": 29099,
+    "true_attack_cat": "Generic",
+    "predicted": "Generic",
+    "correct": true,
+    "explained_output": "raw score for 'Generic'",
+    "scale": "raw",
+    "lime_r2": 0.16533203035035837,
+    "lime_model_pred": 3.8577975523986368,
+    "lime_surrogate_pred": -4.022898190740104,
+    "lime_abs_gap": 7.880695743138741,
+    "shap_base": -3.8969363839544364,
+    "shap_recon": 3.857797588917302,
+    "model_output": 3.8577975523986368,
+    "shap_abs_error": 3.651866542497828e-08,
+    "top3_lime": "ct_srv_dst, response_body_len, dmean",
+    "top3_shap": "sbytes, service, ct_dst_src_ltm",
+    "top3_agreement": 0.0,
+    "direction_agreement": NaN,
+    "consensus_top3": "sbytes, ct_srv_dst, service",
+    "consensus_lime_weight": 0.5,
+    "consensus_conflicts_top3": 1,
+    "consensus_reliability": "Low",
+    "class_probabilities": {
+      "Analysis": 2.7864484836964555e-05,
+      "Backdoor": 5.340989520695081e-05,
+      "DoS": 0.00011433030169907135,
+      "Exploits": 0.00010714519832681923,
+      "Fuzzers": 6.991925964864357e-05,
+      "Generic": 0.9995681993980466,
+      "Reconnaissance": 2.666533885047671e-05,
+      "Shellcode": 1.6210995475316642e-05,
+      "Worms": 1.625512790889669e-05
+    },
+    "top_feature_values": {
+      "sbytes": 114,
+      "service": "dns",
+      "ct_dst_src_ltm": 32,
+      "ct_srv_dst": 32,
+      "dmean": 0,
+      "response_body_len": 0
+    },
+    "lime_rules_top3": [
+      "ct_srv_dst > 5.00",
+      "response_body_len <= 0.00",
+      "dmean <= 0.00"
+    ],
+    "consensus_status_top3": {
+      "sbytes": "SHAP only",
+      "ct_srv_dst": "Conflict",
+      "service": "Agree"
+    }
+  }
+}

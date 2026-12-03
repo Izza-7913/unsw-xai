@@ -1,0 +1,39 @@
+{
+  "rows_raw": 257673,
+  "rows_with_missing_dropped": 0,
+  "rows_label_category_mismatch_dropped": 0,
+  "rows_valid": 257673,
+  "distinct_feature_vectors": 153683,
+  "feature_vectors_shared_by_train_and_test": 0,
+  "train_rows_before_cleaning": 206147,
+  "train_exact_duplicate_rows_dropped": 75795,
+  "train_rows_in_conflicting_groups_kept": 9395,
+  "train_rows_clean": 130352,
+  "test_rows": 51526,
+  "test_duplicate_rows_kept": 20788,
+  "test_rows_in_conflicting_groups_kept": 8062,
+  "train_attack_cat_counts": {
+    "Normal": 68512,
+    "Exploits": 22019,
+    "Fuzzers": 16775,
+    "Reconnaissance": 8034,
+    "Generic": 6064,
+    "DoS": 4456,
+    "Analysis": 1652,
+    "Backdoor": 1523,
+    "Shellcode": 1175,
+    "Worms": 142
+  },
+  "test_attack_cat_counts": {
+    "Normal": 18728,
+    "Generic": 11900,
+    "Exploits": 8834,
+    "Fuzzers": 4894,
+    "DoS": 3238,
+    "Reconnaissance": 2621,
+    "Analysis": 531,
+    "Backdoor": 457,
+    "Shellcode": 294,
+    "Worms": 29
+  }
+}
