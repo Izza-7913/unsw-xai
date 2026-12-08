@@ -28,8 +28,8 @@
       "Attack": 2.3009975848253816e-05
     },
     "top_feature_values": {
-      "ct_dst_src_ltm": 1,
       "sttl": 31,
+      "ct_dst_src_ltm": 1,
       "ct_state_ttl": 0
     },
     "lime_rules_top3": [
@@ -72,9 +72,9 @@
       "Attack": 0.9990140199661255
     },
     "top_feature_values": {
+      "sttl": 62,
       "is_sm_ips_ports": 0,
       "ct_dst_src_ltm": 1,
-      "sttl": 62,
       "ct_state_ttl": 1
     },
     "lime_rules_top3": [
@@ -89,39 +89,39 @@
     }
   },
   "3_disagreement": {
-    "order": 41,
-    "test_index": 51206,
-    "true_attack_cat": "Normal",
-    "predicted": "Normal",
+    "order": 0,
+    "test_index": 14229,
+    "true_attack_cat": "Fuzzers",
+    "predicted": "Attack",
     "correct": true,
     "explained_output": "P(Attack)",
     "scale": "probability",
-    "lime_r2": 0.5005034521217004,
-    "lime_model_pred": 0.0015809549950063229,
-    "lime_surrogate_pred": 0.8149746532630552,
-    "lime_abs_gap": 0.8133936982680489,
+    "lime_r2": 0.5024976566080395,
+    "lime_model_pred": 0.5010195374488831,
+    "lime_surrogate_pred": 0.7851424533214415,
+    "lime_abs_gap": 0.28412291587255845,
     "shap_base": 0.5060239663549839,
-    "shap_recon": 0.0015809446091120671,
-    "model_output": 0.0015809549950063229,
-    "shap_abs_error": 1.0385894255726669e-08,
+    "shap_recon": 0.5010195728340795,
+    "model_output": 0.5010195374488831,
+    "shap_abs_error": 3.538519643964122e-08,
     "top3_lime": "sttl, is_sm_ips_ports, ct_state_ttl",
-    "top3_shap": "ct_state_ttl, smean, state",
+    "top3_shap": "sttl, smean, service",
     "top3_agreement": 0.3333333333333333,
-    "direction_agreement": 0.0,
-    "consensus_top3": "sttl, ct_state_ttl, state",
+    "direction_agreement": 1.0,
+    "consensus_top3": "sttl, smean, ct_state_ttl",
     "consensus_lime_weight": 0.5,
-    "consensus_conflicts_top3": 2,
-    "consensus_reliability": "Low",
+    "consensus_conflicts_top3": 0,
+    "consensus_reliability": "Medium",
     "class_probabilities": {
-      "Normal": 0.9984190464019775,
-      "Attack": 0.0015809549950063229
+      "Normal": 0.49898046255111694,
+      "Attack": 0.5010195374488831
     },
     "top_feature_values": {
-      "state": "req",
-      "ct_state_ttl": 6,
-      "smean": 45,
       "sttl": 254,
-      "is_sm_ips_ports": 0
+      "ct_state_ttl": 2,
+      "is_sm_ips_ports": 0,
+      "service": "-",
+      "smean": 52
     },
     "lime_rules_top3": [
       "62.00 < sttl <= 254.00",
@@ -129,9 +129,9 @@
       "ct_state_ttl > 1.00"
     ],
     "consensus_status_top3": {
-      "sttl": "LIME only",
-      "ct_state_ttl": "Conflict",
-      "state": "Conflict"
+      "sttl": "Agree",
+      "smean": "SHAP only",
+      "ct_state_ttl": "Agree"
     }
   }
 }

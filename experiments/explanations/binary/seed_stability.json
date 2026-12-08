@@ -10,8 +10,8 @@
     4
   ],
   "top3_frequency_across_seeds": {
-    "sttl": 5,
     "ct_state_ttl": 5,
+    "sttl": 5,
     "is_sm_ips_ports": 4,
     "is_ftp_login": 1
   },

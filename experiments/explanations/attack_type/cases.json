@@ -36,8 +36,8 @@
     },
     "top_feature_values": {
       "smean": 100,
-      "dload": 0.0,
-      "proto": "ipv6-route"
+      "proto": "ipv6-route",
+      "dload": 0.0
     },
     "lime_rules_top3": [
       "proto=other",
@@ -87,9 +87,9 @@
     },
     "top_feature_values": {
       "sbytes": 564,
+      "sttl": 254,
       "sjit": 5427.526569,
       "smean": 56,
-      "sttl": 254,
       "dbytes": 354
     },
     "lime_rules_top3": [
@@ -139,11 +139,11 @@
       "Worms": 1.625512790889669e-05
     },
     "top_feature_values": {
-      "sbytes": 114,
       "service": "dns",
+      "sbytes": 114,
       "ct_dst_src_ltm": 32,
-      "ct_srv_dst": 32,
       "dmean": 0,
+      "ct_srv_dst": 32,
       "response_body_len": 0
     },
     "lime_rules_top3": [

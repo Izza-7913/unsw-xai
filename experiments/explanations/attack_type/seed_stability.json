@@ -1,6 +1,6 @@
 {
-  "test_index": 22639,
-  "explained_class": "Backdoor",
+  "test_index": 30785,
+  "explained_class": "Generic",
   "num_samples": 5000,
   "seeds": [
     0,
@@ -10,15 +10,16 @@
     4
   ],
   "top3_frequency_across_seeds": {
-    "service": 5,
-    "sload": 5,
-    "proto": 5
+    "response_body_len": 5,
+    "ct_srv_dst": 5,
+    "dmean": 3,
+    "dbytes": 2
   },
-  "mean_pairwise_jaccard_top3": 1.0,
-  "identical_top3_in_all_seeds": true,
+  "mean_pairwise_jaccard_top3": 0.7,
+  "identical_top3_in_all_seeds": false,
   "shap_top3_reference": [
-    "dmean",
-    "smean",
-    "service"
+    "sbytes",
+    "service",
+    "smean"
   ]
 }
