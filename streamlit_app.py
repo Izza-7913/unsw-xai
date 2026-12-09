@@ -1,11 +1,14 @@
 import html
+import re
+import textwrap
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 
 from src.config import ARTIFACTS, SEED
-from src.descriptions import ATTACK_DESC, CONSENSUS_TEXT, FEATURE_DESC, GROUPS, LIMITATIONS
+from src.descriptions import (ATTACK_DESC, CONSENSUS_TEXT, FEATURE_DESC, FEATURE_NAME, GROUPS,
+                              LIMITATIONS, feature_label)
 from src.explain import (SCALE_TEXT, TwoStageExplainer, consensus_for, format_value, output_label,
                          plain_language, top_k)
 
@@ -101,14 +104,32 @@ if "initialised" not in st.session_state:
     st.session_state.update(initialised=True, true_info=None, result=None, warnings=[])
 
 
+# ---------------- feature labels ----------------
+def value_label(f, value):
+    """Chart label: 'Source-to-Destination TTL (sttl) = 254'."""
+    return f"{feature_label(f)} = {format_value(value)}"
+
+
+def rule_label(f, rule):
+    """LIME rule text with the raw column name replaced by the descriptive label.
+    'sttl > 62.00' -> 'Source-to-Destination TTL (sttl) > 62.00'."""
+    return re.sub(rf"\b{re.escape(f)}\b", lambda _m: feature_label(f), rule, count=1)
+
+
+def _wrap(label, width=38):
+    return textwrap.fill(label, width=width, break_on_hyphens=False, break_long_words=False)
+
+
 # ---------------- charts ----------------
 def show(fig):
     st.pyplot(fig)
     plt.close(fig)
 
 
-def _new_fig(n):
-    fig, ax = plt.subplots(figsize=(7, 0.42 * n + 0.9))
+def _new_fig(labels):
+    """Figure sized for the number of bars plus any extra lines from wrapped labels."""
+    lines = sum(lab.count("\n") + 1 for lab in labels)
+    fig, ax = plt.subplots(figsize=(7.5, 0.3 * lines + 0.28 * len(labels) + 0.7))
     fig.patch.set_alpha(0)
     ax.set_facecolor("none")
     return fig, ax
@@ -117,8 +138,9 @@ def _new_fig(n):
 def contrib_chart(values, labels, xlabel, k=8):
     values = np.asarray(values, dtype=float)
     idx = top_k(values, k)[::-1]
-    fig, ax = _new_fig(len(idx))
-    ax.barh([labels[i] for i in idx], values[idx], height=0.6,
+    names = [_wrap(labels[i]) for i in idx]
+    fig, ax = _new_fig(names)
+    ax.barh(names, values[idx], height=0.6,
             color=[ROSE if values[i] > 0 else LAVENDER for i in idx])
     ax.axvline(0, color=MIST, lw=1)
     ax.set_xlabel(xlabel)
@@ -129,8 +151,9 @@ def contrib_chart(values, labels, xlabel, k=8):
 def consensus_chart(cons, labels, k=8):
     imp = np.asarray(cons["importance"])
     idx = top_k(imp, k)[::-1]
-    fig, ax = _new_fig(len(idx))
-    bars = ax.barh([labels[i] for i in idx], 100 * imp[idx], height=0.6)
+    names = [_wrap(labels[i]) for i in idx]
+    fig, ax = _new_fig(names)
+    bars = ax.barh(names, 100 * imp[idx], height=0.6)
     for bar, i in zip(bars, idx):
         if cons["status"][i] == "Conflict":
             bar.set_facecolor("#efe6ea"); bar.set_hatch("///"); bar.set_edgecolor("#b9a3ae")
@@ -148,7 +171,7 @@ def consensus_chart(cons, labels, k=8):
 def prob_chart(combined, k=6):
     items = sorted(combined.items(), key=lambda kv: kv[1], reverse=True)[:k][::-1]
     names, vals = [n for n, _ in items], [v for _, v in items]
-    fig, ax = _new_fig(len(items))
+    fig, ax = _new_fig(names)
     ax.barh(names, vals, height=0.6,
             color=[ROSE if i == len(vals) - 1 else ROSE_LIGHT for i in range(len(vals))])
     for i, v in enumerate(vals):
@@ -165,22 +188,23 @@ def validate(values):
     errors, warns = [], []
     for c in CATS:
         if values[c] not in meta["categories"][c]:
-            errors.append(f"'{c}' must be one of the listed options.")
+            errors.append(f"**{feature_label(c)}** must be one of the listed options.")
     for f in NUMS:
-        v = values[f]
+        v, name = values[f], feature_label(f)
         if v is None or not np.isfinite(v):
-            errors.append(f"'{f}' is missing or not a number."); continue
+            errors.append(f"**{name}** is missing or not a number."); continue
         if v < 0:
-            errors.append(f"'{f}' cannot be negative.")
+            errors.append(f"**{name}** cannot be negative.")
         s = stats[f]
         if s["is_int"] and float(v) != int(v):
-            errors.append(f"'{f}' must be a whole number.")
+            errors.append(f"**{name}** must be a whole number.")
         if v < s["min"] or v > s["max"]:
-            warns.append(f"'{f}' = {v:g} is outside the training range [{s['min']:g}, {s['max']:g}]; "
+            warns.append(f"**{name}** = {v:g} is outside the training range [{s['min']:g}, {s['max']:g}]; "
                          "the prediction is an extrapolation.")
     for pk, by in [("spkts", "sbytes"), ("dpkts", "dbytes")]:
         if pk in NUMS and by in NUMS and values[pk] == 0 and values[by] > 0:
-            errors.append(f"'{by}' > 0 but '{pk}' = 0: bytes cannot be sent without packets.")
+            errors.append(f"**{feature_label(by)}** is above 0 but **{feature_label(pk)}** is 0: "
+                          "bytes cannot be sent without packets.")
     return errors, warns
 
 
@@ -188,9 +212,9 @@ def number_widget(container, f):
     s = stats[f]
     help_ = f"{FEATURE_DESC.get(f, f)}. Training range: {s['min']:g} to {s['max']:g}."
     if s["is_int"]:
-        container.number_input(f, min_value=0, step=1, key=f"in_{f}", help=help_)
+        container.number_input(feature_label(f), min_value=0, step=1, key=f"in_{f}", help=help_)
     else:
-        container.number_input(f, min_value=0.0, format="%.6f", key=f"in_{f}", help=help_)
+        container.number_input(feature_label(f), min_value=0.0, format="%.6f", key=f"in_{f}", help=help_)
 
 
 # ---------------- result pieces ----------------
@@ -223,7 +247,7 @@ def render_stage(r):
                 f"<span class='pill pill-{c['reliability']}'>Reliability: {c['reliability']}</span>",
                 unsafe_allow_html=True)
 
-    labels = [f"{f} = {format_value(r['raw_values'][f])}" for f in r["features"]]
+    labels = [value_label(f, r["raw_values"][f]) for f in r["features"]]
     left, right = st.columns([3, 2], gap="large")
     with left:
         st.markdown("**What drove this result** (SHAP and LIME combined)")
@@ -237,7 +261,7 @@ def render_stage(r):
                 effect = "important, but the methods disagree on its direction"
             else:
                 effect = "raises the score" if c["direction"][i] > 0 else "lowers the score"
-            st.markdown(f"- {FEATURE_DESC.get(f, f)} (`{f}` = {format_value(r['raw_values'][f])}): {effect}")
+            st.markdown(f"- **{feature_label(f)}** = {format_value(r['raw_values'][f])}: {effect}")
         m1, m2 = st.columns(2)
         m1.metric("LIME fit (R²)", f"{r['lime']['r2']:.2f}")
         m2.metric("SHAP error", f"{r['shap']['abs_error']:.1e}")
@@ -267,18 +291,21 @@ def render_stage(r):
         m[1].metric("Black-box output", f"{li['model_pred']:.4f}")
         m[2].metric("Surrogate output", f"{li['surrogate_pred']:.4f}")
         m[3].metric("Surrogate intercept", f"{li['intercept']:.4f}")
-        rules = [li["rules"].get(i, f) for i, f in enumerate(r["features"])]
+        rules = [rule_label(f, li["rules"].get(i, f)) for i, f in enumerate(r["features"])]
         show(contrib_chart(li["weights"], rules, xlabel))
 
     with st.expander("How SHAP and LIME compare"):
         ag = r["agreement"]
-        st.table(pd.DataFrame({"Rank": [1, 2, 3], "LIME top-3": ag["top3_lime"],
-                               "SHAP top-3": ag["top3_shap"]}))
+        st.table(pd.DataFrame({"Rank": [1, 2, 3],
+                               "LIME top-3": [feature_label(f) for f in ag["top3_lime"]],
+                               "SHAP top-3": [feature_label(f) for f in ag["top3_shap"]]}))
         if ag["detail"]:
-            st.dataframe(pd.DataFrame(ag["detail"]), hide_index=True)
+            detail = pd.DataFrame(ag["detail"])
+            detail["feature"] = detail["feature"].map(feature_label)
+            st.dataframe(detail, hide_index=True)
         direction_text = {1: "towards", -1: "away", 0: "contested"}
         cons_df = pd.DataFrame({
-            "feature": r["features"],
+            "feature": [feature_label(f) for f in r["features"]],
             "value": [format_value(r["raw_values"][f]) for f in r["features"]],
             "SHAP share %": np.round(100 * c["shap_share"], 1),
             "LIME share %": np.round(100 * c["lime_share"], 1),
@@ -322,7 +349,8 @@ with st.expander("Connection record", expanded=st.session_state.result is None):
     with st.form("record", border=False):
         cols = st.columns(max(len(CATS), 1))
         for col, c in zip(cols, CATS):
-            col.selectbox(f"{c} ({FEATURE_DESC.get(c, '')})", meta["categories"][c], key=f"in_{c}")
+            col.selectbox(feature_label(c), meta["categories"][c], key=f"in_{c}",
+                          help=FEATURE_DESC.get(c, ""))
         groups = {**GROUPS, "Other": [f for f in NUMS if not any(f in g for g in GROUPS.values())]}
         names = [g for g, fs in groups.items() if any(f in NUMS for f in fs)]
         for tab, g in zip(st.tabs(names), names):
@@ -378,7 +406,7 @@ if res:
     r1, r2 = res["stage1"], res["stage2"]
     t0, t1, t2 = st.tabs(["💬 Summary", "Step 1 · Attack or normal?", "Step 2 · Which attack?"])
     with t0:
-        st.markdown(plain_language(res, FEATURE_DESC, ATTACK_DESC))
+        st.markdown(plain_language(res, FEATURE_NAME, ATTACK_DESC))
         st.caption("These explanations show what the model relied on, not proof of what happened.")
         with st.expander("Limitations of these explanations"):
             st.markdown(LIMITATIONS.replace("**Limitations of these explanations**", ""))

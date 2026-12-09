@@ -1,3 +1,39 @@
+# Short descriptive names shown in the UI. The raw column name is always appended in round
+# brackets by feature_label(), e.g. "Source-to-Destination TTL (sttl)".
+FEATURE_NAME = {
+    "proto": "Transport Protocol", "service": "Application Service", "state": "Connection State",
+    "dur": "Connection Duration",
+    "spkts": "Source-to-Destination Packets", "dpkts": "Destination-to-Source Packets",
+    "sbytes": "Source-to-Destination Bytes", "dbytes": "Destination-to-Source Bytes",
+    "rate": "Packet Rate",
+    "sttl": "Source-to-Destination TTL", "dttl": "Destination-to-Source TTL",
+    "sload": "Source Load", "dload": "Destination Load",
+    "sloss": "Source Packets Lost/Retransmitted", "dloss": "Destination Packets Lost/Retransmitted",
+    "sinpkt": "Source Inter-Packet Time", "dinpkt": "Destination Inter-Packet Time",
+    "sjit": "Source Jitter", "djit": "Destination Jitter",
+    "swin": "Source TCP Window", "dwin": "Destination TCP Window",
+    "tcprtt": "TCP Round-Trip Time", "synack": "SYN to SYN-ACK Time", "ackdat": "SYN-ACK to ACK Time",
+    "smean": "Source Mean Packet Size", "dmean": "Destination Mean Packet Size",
+    "trans_depth": "HTTP Transaction Depth", "response_body_len": "HTTP Response Body Size",
+    "ct_srv_src": "Recent Connections, Same Service & Source",
+    "ct_state_ttl": "Connections by State & TTL Range",
+    "ct_dst_ltm": "Recent Connections, Same Destination",
+    "ct_src_dport_ltm": "Recent Connections, Same Source & Dest. Port",
+    "ct_dst_sport_ltm": "Recent Connections, Same Dest. & Source Port",
+    "ct_dst_src_ltm": "Recent Connections, Same Source & Destination",
+    "is_ftp_login": "FTP Login Session", "ct_ftp_cmd": "FTP Command Count",
+    "ct_flw_http_mthd": "HTTP Method Flow Count",
+    "ct_src_ltm": "Recent Connections, Same Source",
+    "ct_srv_dst": "Recent Connections, Same Service & Destination",
+    "is_sm_ips_ports": "Same Source & Destination IP/Port",
+}
+
+
+def feature_label(f):
+    """'sttl' -> 'Source-to-Destination TTL (sttl)'. Unknown names are returned unchanged."""
+    return f"{FEATURE_NAME[f]} ({f})" if f in FEATURE_NAME else f
+
+
 FEATURE_DESC = {
     "proto": "Transport protocol", "service": "Application service ('-' = none detected)",
     "state": "Connection state (e.g. FIN, INT, CON)", "dur": "Connection duration (seconds)",
